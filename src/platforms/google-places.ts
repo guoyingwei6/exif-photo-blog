@@ -58,7 +58,7 @@ export const getPlaceAutocomplete = async (
   return fetch(
     `${URL_PLACES}:autocomplete`, {
       method: 'POST',
-      body: JSON.stringify({ input }),
+      body: JSON.stringify({ input, languageCode: 'zh-CN' }),
       headers,
     },
   )
@@ -80,7 +80,7 @@ const FIELDS = [
 
 const fetchPlaceDetails = (id: string) =>
   fetch(
-    `${URL_PLACES}/${id}?fields=${FIELDS.join(',')}`, {
+    `${URL_PLACES}/${id}?fields=${FIELDS.join(',')}&languageCode=zh-CN`, {
       headers,
     },
   )
@@ -100,7 +100,7 @@ const getPlaceIdFromCoordinates = async (
   longitude: number,
 ) => {
   const json = await fetch(
-    `${URL_MAPS}?latlng=${latitude},${longitude}&key=${
+    `${URL_MAPS}?latlng=${latitude},${longitude}&language=zh-CN&key=${
       GOOGLE_PLACES_GEOCODING_API_KEY ?? ''
     }`,
   )
@@ -136,6 +136,7 @@ const getNearbyPlaceFromCoordinates = async (
       },
       body: JSON.stringify({
         maxResultCount: 1,
+        languageCode: 'zh-CN',
         rankPreference: 'DISTANCE',
         locationRestriction: {
           circle: {

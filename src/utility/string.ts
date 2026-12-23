@@ -8,10 +8,11 @@ export const convertStringToArray = (
   shouldParameterize = true,
   shouldSplitOnComma = true,
 ) => string
-  ? (shouldSplitOnComma ? string.split(',') : [string])
+  ? (shouldSplitOnComma ? string.split(/[,，]/) : [string])
     .map(item => shouldParameterize
       ? parameterize(item)
       : item.trim())
+    .filter(Boolean)
   : [];
 
 export const capitalize = (string: string) =>

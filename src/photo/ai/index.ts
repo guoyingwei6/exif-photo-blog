@@ -66,10 +66,13 @@ export const getAiImageQuery = (
       : 'Write a pithy caption for this image in 10 Chinese characters or less and no punctuation. Use Simplified Chinese.';
     case 'title-and-caption': return 'Write a compelling title and pithy caption for this image, using the format Title: "title" Caption: "caption." Use Simplified Chinese.';
     case 'tags':
-      const tagQuery = 'Describe this image in 1-2 comma-separated unique keywords, with no adjective or adverbs. Avoid using general terms like "nature," "travel," "architecture," or "sky." Use terms that are highly specific to the image and not redundant.';
-      const tags = existingTags.map(({ tag }) => tag).join(', ');
+      const tagQuery = 'Describe this image in 1-2 comma-separated unique keywords in Simplified Chinese (separated by ASCII commas ",", never output English tags), with no adjectives or adverbs. Avoid overly broad terms; use specific Simplified Chinese nouns that are not redundant.';
+      const tags = existingTags
+        .filter(({ tag }) => /[\u4e00-\u9fff]/.test(tag))
+        .map(({ tag }) => tag)
+        .join(', ');
       return tags
-        ? `${tagQuery}. Consider using some of these existing tags, but only if they are relevant: ${tags}.`
+        ? `${tagQuery} Consider reusing these existing Chinese tags only if relevant: ${tags}.`
         : tagQuery;
     case 'semantic': return 'Describe this image succinctly without initial text like "This image shows" or "This is a picture of." Use Simplified Chinese.';
   }

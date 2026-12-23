@@ -261,7 +261,10 @@ export const deletePhotoTagGlobally = (tag: string) =>
 export const renamePhotoTagGlobally = (tag: string, updatedTag: string) =>
   safelyQuery(() => sql`
     UPDATE photos
-    SET tags=ARRAY_REPLACE(tags, ${tag}, ${updatedTag})
+    SET tags=ARRAY(
+      SELECT DISTINCT elem
+      FROM unnest(ARRAY_REPLACE(tags, ${tag}, ${updatedTag})) AS elem
+    )
     WHERE ${tag}=ANY(tags)
   `, 'renamePhotoTagGlobally');
 
