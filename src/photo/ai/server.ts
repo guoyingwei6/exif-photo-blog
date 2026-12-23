@@ -27,6 +27,7 @@ export const generateAiImageQueries = async ({
   semantic?: string
   error?: string
 }> => {
+  if (textFieldsToGenerate.length === 0) { return {}; }
   if (imageBase64) {
     try {
       const { query, schema } = getAiImageQuerySchema(

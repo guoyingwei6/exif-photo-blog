@@ -67,6 +67,7 @@ import { AiImageQuery, getAiImageQuery } from './ai';
 import { streamOpenAiImageQuery } from '@/platforms/openai';
 import {
   AI_CONTENT_GENERATION_ENABLED,
+  AUTO_GENERATE_LOCATIONS,
   BLUR_ENABLED,
 } from '@/app/config';
 import { generateAiImageQueries } from './ai/server';
@@ -629,6 +630,11 @@ const syncPhoto = async (
   const photo = await getPhoto(photoId ?? '', true);
 
   if (photo) {
+    const hasMissingAiText =
+      (photo.updateStatus?.isMissingAiTextFields.length ?? 0) > 0;
+    const shouldUpdateColor =
+      !isBatch || Boolean(photo.updateStatus?.isMissingColorData);
+
     const {
       formDataFromExif,
       imageResizedBase64,
@@ -638,8 +644,9 @@ const syncPhoto = async (
     } = await extractImageDataFromBlobPath(photo.url, {
       includeInitialPhotoFields: false,
       generateBlurData: BLUR_ENABLED,
-      generateResizedImage: AI_CONTENT_GENERATION_ENABLED,
-      updateColorFields: AI_CONTENT_GENERATION_ENABLED,
+      generateResizedImage: AI_CONTENT_GENERATION_ENABLED && hasMissingAiText,
+      updateColorFields: AI_CONTENT_GENERATION_ENABLED && shouldUpdateColor,
+      lookupLocation: !photo.location && AUTO_GENERATE_LOCATIONS,
       refreshOmRecipe: isOmSystemCamera(photo.make),
     });
 
